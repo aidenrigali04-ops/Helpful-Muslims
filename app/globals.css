@@ -1,0 +1,48 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --bg: #ffffff; --panel: #f4f5f7; --raise: #ffffff; --line: #e3e5ea; --ink: #101218; --mute: #5c606c;
+  --brand: #1c3fc4; --brand-hover: #15319c; --on-brand: #ffffff; --soft: #e8edff; --on-soft: #1a379f;
+  --sun: #ffc24b; --ok: #12693f; --ok-soft: #e0f5ea; --warn: #8a4b00; --warn-soft: #fff0d6; --bad: #b3232a; --bad-soft: #fde8e8;
+  --night: #0c1022;
+}
+[data-theme="dark"] {
+  --bg: #0c0d10; --panel: #15161a; --raise: #1b1c21; --line: #2b2d34; --ink: #f3f4f7; --mute: #a0a4b0;
+  --brand: #7d99ff; --brand-hover: #9bb0ff; --on-brand: #0a1130; --soft: #1b2447; --on-soft: #b9c7ff;
+  --ok: #6fd8a4; --ok-soft: #12301f; --warn: #ffc979; --warn-soft: #35250d; --bad: #ff9a9a; --bad-soft: #3a1718;
+  color-scheme: dark;
+}
+@theme inline {
+  --color-bg: var(--bg); --color-panel: var(--panel); --color-raise: var(--raise); --color-line: var(--line);
+  --color-ink: var(--ink); --color-mute: var(--mute); --color-brand: var(--brand); --color-brand-hover: var(--brand-hover);
+  --color-on-brand: var(--on-brand); --color-soft: var(--soft); --color-on-soft: var(--on-soft); --color-sun: var(--sun);
+  --color-ok: var(--ok); --color-ok-soft: var(--ok-soft); --color-warn: var(--warn); --color-warn-soft: var(--warn-soft);
+  --color-bad: var(--bad); --color-bad-soft: var(--bad-soft); --color-night: var(--night);
+  --font-sans: var(--font-fig), var(--font-ar), sans-serif;
+}
+body { background: var(--bg); color: var(--ink); font-family: var(--font-fig), var(--font-ar), sans-serif; font-variant-numeric: tabular-nums; }
+h1, h2, h3 { letter-spacing: -0.025em; text-wrap: balance; }
+button, summary, select, [role="button"] { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+summary::-webkit-details-marker { display: none; }
+input[type="range"] { accent-color: var(--brand); }
+
+dialog.sheet { margin: 0; inset: 0 0 0 auto; height: 100dvh; max-height: none; width: min(560px, 100vw); max-width: none; background: var(--bg); color: var(--ink); }
+[dir="rtl"] dialog.sheet { inset: 0 auto 0 0; }
+dialog.sheet::backdrop { background: rgb(8 10 20 / 0.5); }
+dialog.sheet[open] { animation: sheet 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes sheet { from { transform: translateX(48px); opacity: 0; } }
+@keyframes rise { from { transform: translateY(14px); opacity: 0; } }
+.rise { animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.rail { --edge: max(1rem, calc((100vw - 80rem) / 2 + 1.5rem)); padding-inline: var(--edge); scroll-padding-inline: var(--edge); }
+@media (min-width: 640px) { .rail { --edge: max(1.5rem, calc((100vw - 80rem) / 2 + 1.5rem)); } }
+.no-bar { scrollbar-width: none; }
+.no-bar::-webkit-scrollbar { display: none; }
+details > :not(summary) { animation: rise 0.25s ease-out; }
+@media (max-width: 640px) {
+  dialog.sheet { inset: auto 0 0 0; height: 92dvh; border-radius: 20px 20px 0 0; }
+  @keyframes sheet { from { transform: translateY(60px); opacity: 0; } }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
