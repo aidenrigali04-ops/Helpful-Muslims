@@ -1,7 +1,7 @@
 // Marketplace rules. Pure functions only: every change takes a State and returns a new one.
 // Money is always whole cents.
 
-export type Cat = "home" | "moving" | "tutoring";
+export type Cat = "home" | "trades" | "moving" | "tutoring";
 export type Role = "customer" | "worker" | "partner" | "admin";
 export type JobStatus =
   | "open" | "hired" | "in_progress" | "completed" | "paid"
@@ -11,7 +11,7 @@ export type Check = "todo" | "pending" | "passed" | "failed";
 export interface Worker {
   id: string; name: string; headline: string; about: string; cats: Cat[]; skills: string[];
   area: string; rate: number; idCheck: Check; bankCheck: Check; background: Check;
-  approved: boolean; suspended: boolean; contractorNo: string | null;
+  approved: boolean; suspended: boolean; contractorNo: string | null; licenses: { service: string; no: string }[];
   vouches: { org: string; kind: string }[]; rating: number; reviews: number; completed: number;
   proof: string; hue: number;
 }
@@ -66,16 +66,22 @@ export const NEW_WORKER_JOBS = 3;
 export const AREAS = ["Hilltop", "North End", "South End", "Eastside", "West End", "University Place", "Lakewood"];
 export const CATS: Record<Cat, { name: string; blurb: string; photo: string; taxable: boolean }> = {
   home: { name: "Home and yard", blurb: "Mowing, cleaning, assembly", photo: "clean", taxable: true },
+  trades: { name: "Repairs and trades", blurb: "Plumbing, electrical, painting", photo: "plumbing", taxable: true },
   moving: { name: "Moving and errands", blurb: "Loading help, pickups, groceries", photo: "moving", taxable: false },
   tutoring: { name: "Tutoring", blurb: "School subjects, English, Arabic", photo: "study", taxable: false },
 };
-export interface Service { id: string; cat: Cat; name: string; photo: string; low: number; high: number; suggest: number; hours: number; repair?: boolean; words: RegExp }
+export interface Service { id: string; cat: Cat; name: string; photo: string; low: number; high: number; suggest: number; hours: number; repair?: boolean; licensed?: boolean; words: RegExp }
 export const SERVICES: Service[] = [
   { id: "lawn", cat: "home", name: "Lawn mowing", photo: "lawn", low: 4000, high: 7000, suggest: 4000, hours: 1, words: /\b(lawn|mow\w*|grass)\b/i },
   { id: "clean", cat: "home", name: "House cleaning", photo: "clean", low: 7000, high: 12000, suggest: 9000, hours: 3, words: /\b(clean\w*|tidy|vacuum\w*|dust\w*|windows?)\b/i },
   { id: "assembly", cat: "home", name: "Furniture assembly", photo: "furniture", low: 4500, high: 9000, suggest: 6000, hours: 2, words: /\b(assembl\w*|furniture|ikea|bed ?frame|shel(f|ves)|bookcase|dresser|desk)\b/i },
   { id: "yard", cat: "home", name: "Yard cleanup", photo: "garden", low: 5000, high: 12000, suggest: 8000, hours: 3, words: /\b(yard|garden\w*|weed\w*|lea(f|ves)|hedges?|rak(e|ing))\b/i },
-  { id: "repair", cat: "home", name: "Small repairs", photo: "furniture", low: 5000, high: 20000, suggest: 9000, hours: 2, repair: true, words: /\b(repair\w*|fix\w*|broken|drywall|patch\w*|fence|handyman)\b/i },
+  { id: "repair", cat: "trades", name: "Small repairs", photo: "repair", low: 5000, high: 20000, suggest: 9000, hours: 2, repair: true, words: /\b(repair\w*|fix\w*|broken|drywall|patch\w*|fence|handyman)\b/i },
+  { id: "plumbing", cat: "trades", name: "Plumbing", photo: "plumbing", low: 9000, high: 30000, suggest: 15000, hours: 2, repair: true, licensed: true, words: /\b(plumb\w*|leak\w*\b(?!\s+roof)|drip\w*|faucet|toilet|drains?|clog\w*|pipes?|sink|water heater)\b/i },
+  { id: "electrical", cat: "trades", name: "Electrical", photo: "electrical", low: 10000, high: 35000, suggest: 16000, hours: 2, repair: true, licensed: true, words: /\b(electric\w*|outlets?|wiring|breaker|light (fixtures?|switch(es)?)|ceiling fan)\b/i },
+  { id: "heating", cat: "trades", name: "Heating and cooling", photo: "heating", low: 10000, high: 40000, suggest: 18000, hours: 2, repair: true, licensed: true, words: /\b(hvac|furnace|heat pump|heating|heater|air ?condition\w*|ac|thermostat)\b/i },
+  { id: "roofing", cat: "trades", name: "Roofing", photo: "roofing", low: 20000, high: 90000, suggest: 40000, hours: 5, repair: true, licensed: true, words: /\b(roof\w*|shingles?)\b/i },
+  { id: "painting", cat: "trades", name: "Painting", photo: "painting", low: 12000, high: 45000, suggest: 20000, hours: 5, repair: true, words: /\b(paint\w*)\b/i },
   { id: "moving", cat: "moving", name: "Moving help", photo: "moving", low: 8000, high: 20000, suggest: 12000, hours: 3, words: /\b(mov(e|ing)|load\w*|unload\w*|truck|box(es)?|couch|sofa)\b/i },
   { id: "errand", cat: "moving", name: "Pickup and delivery", photo: "moving", low: 4000, high: 8000, suggest: 5000, hours: 1, words: /\b(pick ?up|deliver\w*|drop ?off|errands?)\b/i },
   { id: "grocery", cat: "moving", name: "Grocery run", photo: "grocery", low: 4000, high: 6000, suggest: 4000, hours: 1, words: /\b(grocer\w*|shopping|food run)\b/i },
@@ -92,11 +98,12 @@ export function quote(price: number, cat: Cat, community = false): Quote {
   return { price, customerFee, workerFee, tax, total: price + customerFee + tax, takeHome: price - workerFee, platform: customerFee + workerFee };
 }
 
+const generic = (id: string) => id === "school" || id === "repair";
 /** Plain-language job understanding: "Mow my lawn Saturday $40" fills the form. */
 export function understand(text: string): { service: string | null; price: number | null; day: string | null } {
-  // Specific subjects win over the generic word "tutor"; otherwise the earliest match wins.
+  // Specific words win over generic ones like "tutor" or "fix"; otherwise the earliest match wins.
   const hits = SERVICES.map((s) => ({ s, at: text.search(s.words) })).filter((h) => h.at >= 0)
-    .sort((a, b) => Number(a.s.id === "school") - Number(b.s.id === "school") || a.at - b.at);
+    .sort((a, b) => Number(generic(a.s.id)) - Number(generic(b.s.id)) || a.at - b.at);
   const money = text.match(/\$\s?(\d{1,4}(?:\.\d{1,2})?)|\b(\d{2,4})\s?(?:dollars|bucks)\b/i);
   const day = text.match(/\b(today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i);
   return {
@@ -122,7 +129,10 @@ export function offerProblem(w: Worker, job: Pick<Job, "service" | "status">, pr
   if (job.status !== "open") return "This job is no longer open.";
   const p = priceProblem(price);
   if (p) return p;
-  if (service(job.service).repair && price >= CONTRACTOR_LIMIT && !w.contractorNo)
+  const svc = service(job.service);
+  if (svc.licensed && !w.licenses.some((l) => l.service === svc.id))
+    return `${svc.name} jobs need a worker with a verified trade license.`;
+  if (svc.repair && price >= CONTRACTOR_LIMIT && !w.contractorNo)
     return "Repair jobs of $500 or more need a verified contractor number.";
   if (w.completed < NEW_WORKER_JOBS && price > NEW_WORKER_CAP)
     return "Your first three jobs are limited to $150 each.";
@@ -295,14 +305,24 @@ export function signUp(s: State, n: { name: string; cats: Cat[]; area: string; r
   const [id, s2] = newId(s, "w");
   const w: Worker = {
     id, name: n.name.trim(), headline: n.cats.map((c) => CATS[c].name).join(", "), about: "New to Helpful Muslims.",
-    cats: n.cats, skills: SERVICES.filter((x) => n.cats.includes(x.cat)).map((x) => x.name).slice(0, 4), area: n.area, rate: n.rate,
-    idCheck: "todo", bankCheck: "todo", background: "todo", approved: false, suspended: false, contractorNo: null,
+    cats: n.cats, skills: SERVICES.filter((x) => n.cats.includes(x.cat) && !x.licensed).map((x) => x.name).slice(0, 4), area: n.area, rate: n.rate,
+    idCheck: "todo", bankCheck: "todo", background: "todo", approved: false, suspended: false, contractorNo: null, licenses: [],
     vouches: [], rating: 0, reviews: 0, completed: 0, proof: "Reference to be added", hue: 210,
   };
   return { ...s2, workers: [...s2.workers, w], workerId: id };
 }
 export function runCheck(s: State, id: string, k: "idCheck" | "bankCheck" | "background"): State {
   return { ...s, workers: patch(s.workers, id, { [k]: "passed" } as Partial<Worker>) };
+}
+/** Records a verified trade license, which unlocks offers for that one trade. */
+export function addLicense(s: State, id: string, serviceId: string, no: string): State {
+  const w = find(s.workers, id, "worker"), svc = service(serviceId);
+  if (!svc.licensed) fail("This service doesn't need a trade license.");
+  if (w.licenses.some((l) => l.service === serviceId)) fail("That license is already verified.");
+  return { ...s, workers: patch(s.workers, id, {
+    licenses: [...w.licenses, { service: serviceId, no }], contractorNo: w.contractorNo ?? no,
+    skills: [svc.name, ...w.skills], cats: w.cats.includes(svc.cat) ? w.cats : [...w.cats, svc.cat],
+  }) };
 }
 export function approveWorker(s: State, id: string): State {
   const w = find(s.workers, id, "worker");

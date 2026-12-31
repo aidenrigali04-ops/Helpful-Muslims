@@ -74,6 +74,7 @@ function Composer() {
         <fieldset><legend className="mb-2.5 text-sm font-semibold">Service</legend>
           <div className="flex flex-wrap gap-2">{pool.map((x) => <Chip key={x.id} on={sid === x.id} onClick={() => { setSvc(x.id); if (g.price === null) setPrice(null); }}>{x.name}</Chip>)}</div>
         </fieldset>
+        {sv?.licensed && <p className="-mt-3 text-sm text-mute">Only workers with a verified {sv.name.toLowerCase()} license can send you offers.</p>}
         <fieldset><legend className="mb-2.5 text-sm font-semibold">Day</legend>
           <div className="flex flex-wrap gap-2">{days.map((d) => <Chip key={d.at} on={pick.at === d.at} onClick={() => setDay(d.key)}>{d.label}</Chip>)}</div>
         </fieldset>

@@ -19,7 +19,7 @@ function save(next: State) {
 function read(): State | null {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    return s && s.v === 1 ? s : null;
+    return s && s.v === 2 ? s : null;
   } catch { return null; }
 }
 function load(): State {

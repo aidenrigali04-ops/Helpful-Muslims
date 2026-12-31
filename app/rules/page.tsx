@@ -16,6 +16,7 @@ function Rules() {
   const [p, setP] = useState<number | null>(4000), [r, setR] = useState<number | null>(50000);
   const w = (id: string) => d.find(s.workers, id), price = p ?? 0, q = d.quote(price, "home"), c = d.quote(price, "home", true);
   const repair = { service: "repair", status: "open" as const }, lawn = { service: "lawn", status: "open" as const };
+  const plumb = { service: "plumbing", status: "open" as const };
   const open = d.find(s.jobs, "j5"), hired = { ...open, status: "hired" as const, workerId: "w1" };
   const done = d.find(s.jobs, "j8"), at = (h: number) => d.find(d.tick(s, done.completedAt! + h * d.HOUR).jobs, "j8").status;
   const posted = d.approveRequest(s, "q1").jobs[0];
@@ -29,7 +30,8 @@ function Rules() {
       <Rule n={6} t="Only vetted workers can send offers"><R who="Yusuf, vetted" why={d.offerProblem(w("w1"), lawn, 4000)} /><R who="Omar, waiting for approval" why={d.offerProblem(w("w9"), lawn, 4000)} /></Rule>
       <Rule n={7} t="We never ask for, store or filter by religion"><p className="text-sm">Everything a worker record holds: <span className="text-mute">{Object.keys(w("w1")).join(", ")}</span></p></Rule>
       <Rule n={8} t="People helped by Community Jobs are never named in public"><p>The partner sees: <b>{s.requests[0].recipient}</b></p><p>Workers see: <b>{posted.customer}, {posted.area}</b></p></Rule>
-      <Rule n={9} t="A new worker's first three jobs are limited to $150 each"><R who="Tom, 2 jobs done, offering $160" why={d.offerProblem(w("w7"), lawn, 16000)} /></Rule>
+      <Rule n={9} t="Plumbing, electrical, heating and roofing need a verified trade license"><R who="Carlos, licensed plumber, plumbing job" why={d.offerProblem(w("w11"), plumb, 15000)} /><R who="Carlos, electrical job" why={d.offerProblem(w("w11"), { service: "electrical", status: "open" }, 15000)} /><R who="Daniel, handyman, plumbing job" why={d.offerProblem(w("w5"), plumb, 15000)} /></Rule>
+      <Rule n={10} t="A new worker's first three jobs are limited to $150 each"><R who="Tom, 2 jobs done, offering $160" why={d.offerProblem(w("w7"), lawn, 16000)} /></Rule>
     </div>
   );
 }

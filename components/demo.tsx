@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Clock3, ListChecks, RotateCcw, SlidersHorizontal, Languages } from "lucide-react";
 import { act, reset, toast, useApp, useToasts } from "@/lib/store";
-import { DAY, tick, type Role, type State } from "@/lib/domain";
+import { DAY, find, offerProblem, tick, type Role, type State } from "@/lib/domain";
 import { cx } from "./ui";
 
 export const HOME: Record<Role, string> = { customer: "/app", worker: "/work", partner: "/partner", admin: "/admin" };
@@ -16,7 +16,7 @@ function hint(s: State, path: string): string | null {
   const c = s.role === "customer", w = s.role === "worker";
   switch (j.status) {
     case "open": return j.funder ? (w ? "Accept this Community Job" : "Switch to Worker to accept it")
-      : s.offers.some((o) => o.jobId === j.id && o.workerId === s.workerId) ? (c ? "Pick an offer and hire" : "Switch to Customer to hire") : w ? "Send an offer" : "Switch to Worker to send an offer";
+      : s.offers.some((o) => o.jobId === j.id && o.workerId === s.workerId) ? (c ? "Pick an offer and hire" : "Switch to Customer to hire") : w ? (offerProblem(find(s.workers, s.workerId), j, j.price) ? "Switch to Customer to see offers" : "Send an offer") : "Switch to Worker to send an offer";
     case "hired": return w ? "Start the job" : "Switch to Worker to start";
     case "in_progress": case "redo": return w ? "Mark it complete" : "Switch to Worker to finish";
     case "completed": return c ? "Release payment, or skip 24 hours" : "Skip 24 hours to release the payment";

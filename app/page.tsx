@@ -10,18 +10,18 @@ import { CATS, SERVICES, type Cat } from "@/lib/domain";
 import { SAMPLE_WORKERS } from "@/lib/seed";
 
 const wrap = "mx-auto max-w-7xl px-4 sm:px-6";
-const TINT = ["bg-[#143a2b]", "bg-[#123a63]", "bg-[#5a2a18]", "bg-[#3d2558]", "bg-[#5b1d3a]", "bg-[#134247]", "bg-[#4a3a0e]"];
+const TINT = ["bg-[#143a2b]", "bg-[#123a63]", "bg-[#5a2a18]", "bg-[#3d2558]", "bg-[#5b1d3a]", "bg-[#134247]", "bg-[#4a3a0e]", "bg-[#143a2b]", "bg-[#123a63]"];
 
 export default function Home() {
-  const popular = ["lawn", "clean", "moving", "school", "assembly", "grocery", "yard"].map((id) => SERVICES.find((s) => s.id === id)!);
+  const popular = ["lawn", "clean", "plumbing", "moving", "electrical", "school", "painting", "assembly", "grocery"].map((id) => SERVICES.find((s) => s.id === id)!);
   return (
     <>
       <PublicHeader />
       <main>
         <section className={`${wrap} pt-4 sm:pt-6`}>
           <div className="relative isolate overflow-hidden rounded-3xl bg-night text-white">
-            <div className="absolute inset-y-0 end-0 -z-10 w-full opacity-40 md:w-[62%] md:opacity-100"><Photo name="clean" eager className="object-[30%_40%]" /><div className="absolute inset-0 bg-linear-to-r from-[#0c1022] via-[#0c1022]/35 via-40% to-transparent rtl:bg-linear-to-l" /></div>
-            <div className="flex min-h-[560px] flex-col justify-center gap-7 px-5 py-16 sm:px-14">
+            <div className="relative -z-10 h-52 md:absolute md:inset-y-0 md:end-0 md:h-auto md:w-[62%]"><Photo name="tutor" eager className="object-[48%_12%] md:object-[48%_30%]" /><div className="absolute inset-0 bg-linear-to-t from-[#0c1022] via-transparent to-transparent md:bg-linear-to-r md:via-[#0c1022]/35 md:via-40% md:rtl:bg-linear-to-l" /></div>
+            <div className="flex flex-col justify-center gap-6 px-5 pt-3 pb-10 sm:px-14 md:min-h-[560px] md:gap-7 md:py-16">
               <h1 className="rise max-w-2xl text-[2.6rem] leading-[1.04] font-bold tracking-[-0.04em] sm:text-6xl">Trusted local help, rooted in the Muslim community.</h1>
               <p className="rise max-w-lg text-lg text-white/85 [animation-delay:80ms]">Open to everyone in Tacoma. Say what you need, compare offers from vetted neighbors, and pay when it&apos;s done.</p>
               <div className="rise [animation-delay:160ms]"><HeroSearch /></div>
@@ -61,8 +61,8 @@ export default function Home() {
         </section>
 
         <section className={`${wrap} pt-28`}>
-          <h2 className="mb-8 text-3xl font-bold sm:text-4xl">Three things we do well</h2>
-          <div className="grid gap-4 md:grid-cols-4 md:grid-rows-2">{(Object.keys(CATS) as Cat[]).map((c, i) => <Link key={c} href={`/workers?cat=${c}`} className={`group relative isolate flex min-h-60 items-end overflow-hidden rounded-3xl text-white ${i === 0 ? "md:col-span-2 md:row-span-2" : "md:col-span-2"}`}><span className="absolute inset-0 -z-10"><Photo name={i === 0 ? "kitchen" : CATS[c].photo} className="transition duration-700 group-hover:scale-[1.03]" /><span className="absolute inset-0 bg-linear-to-t from-black/80 via-black/25 to-transparent" /></span><span className="p-6"><b className="block text-2xl">{CATS[c].name}</b><span className="text-white/90">{CATS[c].blurb}</span></span></Link>)}</div>
+          <h2 className="mb-8 text-3xl font-bold sm:text-4xl">Four things we do well</h2>
+          <div className="grid gap-4 md:grid-cols-4 md:grid-rows-2">{(Object.keys(CATS) as Cat[]).map((c, i) => <Link key={c} href={`/workers?cat=${c}`} className={`group relative isolate flex min-h-60 items-end overflow-hidden rounded-3xl text-white ${["md:col-span-2 md:row-span-2", "md:col-span-2", "", ""][i]}`}><span className="absolute inset-0 -z-10"><Photo name={i === 0 ? "kitchen" : CATS[c].photo} className="transition duration-700 group-hover:scale-[1.03]" /><span className="absolute inset-0 bg-linear-to-t from-black/80 via-black/25 to-transparent" /></span><span className="p-6"><b className="block text-2xl">{CATS[c].name}</b><span className="text-white/90">{CATS[c].blurb}</span></span></Link>)}</div>
         </section>
 
         <section className={`${wrap} grid gap-10 pt-28 lg:grid-cols-[2fr_3fr]`}><h2 className="text-4xl font-bold sm:text-5xl">Good questions</h2><Faq /></section>

@@ -37,6 +37,16 @@ test("repairs of $500+ need a contractor number, including when the offer raises
   assert.throws(() => d.sendOffer(s, offer(id, "w1", 50000)), /contractor/);
   assert.ok(d.sendOffer(s, offer(id, "w5", 50000)));
 });
+test("licensed trades need that trade's own license, at any price", () => {
+  const [s, id] = d.postJob(seed(T), { ...lawn, service: "plumbing", price: 9000 });
+  assert.throws(() => d.sendOffer(s, offer(id, "w5", 9000)), /trade license/);
+  assert.throws(() => d.sendOffer(s, offer(id, "w12", 9000)), /trade license/);
+  assert.ok(d.sendOffer(s, offer(id, "w11", 9000)));
+  const l = d.addLicense(s, "w1", "plumbing", "X");
+  assert.ok(d.sendOffer(l, offer(id, "w1", 9000)));
+  assert.throws(() => d.addLicense(l, "w1", "plumbing", "X"), /already/);
+  assert.throws(() => d.addLicense(s, "w1", "lawn", "X"), /doesn't need/);
+});
 test("address hidden until hired, then only for the hired worker", () => {
   let [s, id] = d.postJob(seed(T), lawn);
   const see = (w: string) => d.publicJob(job(s, id), { role: "worker", workerId: w }).address;
@@ -126,5 +136,7 @@ test("plain-language posting", () => {
   assert.deepEqual(d.understand("Mow my front lawn Saturday, $40"), { service: "lawn", price: 4000, day: "saturday" });
   assert.equal(d.understand("arabic tutor for my son").service, "arabic");
   assert.equal(d.understand("need help moving a couch").service, "moving");
+  for (const [t, want] of [["fix a leaking kitchen faucet", "plumbing"], ["fix my leaking roof", "roofing"], ["replace two outlets", "electrical"], ["furnace won't start", "heating"], ["paint the bedroom", "painting"], ["fix a broken door", "repair"], ["clean the kitchen sink", "clean"], ["plumber for clogged toilet", "plumbing"]])
+    assert.equal(d.understand(t).service, want, t);
   assert.equal(d.understand("hello").service, null);
 });

@@ -27,7 +27,7 @@ function Profile() {
         <p className="text-sm text-mute">Jobs from</p><p className="text-3xl font-bold">{usd(w.rate)}</p>
         <BtnLink href={`/post?worker=${w.id}`} className="mt-4 w-full">Ask {w.name.split(" ")[0]} for help</BtnLink>
         <ul className="mt-6 grid gap-3 text-sm">
-          {["ID and bank account checked", "Background check passed", `${w.completed} jobs completed`, w.proof, ...(w.contractorNo ? [`Contractor number ${w.contractorNo}`] : [])].map((x) => <li key={x} className="flex gap-2.5"><Check className="size-4 shrink-0 text-ok" aria-hidden />{x}</li>)}
+          {["ID and bank account checked", "Background check passed", `${w.completed} jobs completed`, w.proof, ...w.licenses.map((l) => `Trade license ${l.no} verified`), ...(w.contractorNo ? [`Contractor number ${w.contractorNo}`] : [])].map((x) => <li key={x} className="flex gap-2.5"><Check className="size-4 shrink-0 text-ok" aria-hidden />{x}</li>)}
         </ul>
         {w.vouches.length > 0 && <div className="mt-6 rounded-xl bg-panel p-4 text-sm"><p className="flex items-center gap-2 font-semibold"><HeartHandshake className="size-4" aria-hidden />Community vouched</p><p className="mt-1">{w.vouches.map((v) => `${v.org} (${v.kind.toLowerCase()})`).join(", ")}</p><p className="mt-2 text-mute">A vouch means they know this person. It isn&apos;t a promise about the quality of the work.</p></div>}
       </Card>

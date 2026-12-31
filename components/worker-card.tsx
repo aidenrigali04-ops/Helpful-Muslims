@@ -3,8 +3,8 @@ import type { Worker } from "@/lib/domain";
 import { usd } from "@/lib/format";
 import { Avatar, Photo, Rating } from "./ui";
 
-const COVER: Record<string, string> = { w1: "lawn", w2: "clean", w3: "moving", w4: "school", w5: "furniture", w6: "books", w7: "grocery", w8: "study" };
-export const coverOf = (w: Worker) => COVER[w.id] ?? { home: "garden", moving: "moving", tutoring: "study" }[w.cats[0]];
+const COVER: Record<string, string> = { w1: "lawn", w2: "clean", w3: "moving", w4: "school", w5: "painting", w6: "books", w7: "grocery", w8: "study", w11: "plumbing", w12: "electrical", w13: "heating", w14: "roofing" };
+export const coverOf = (w: Worker) => COVER[w.id] ?? { home: "garden", trades: "repair", moving: "moving", tutoring: "study" }[w.cats[0]];
 /** Fiverr-style card: work first, person second, price last. */
 export function WorkerCard({ w }: { w: Worker }) {
   return (
